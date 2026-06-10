@@ -1,0 +1,6 @@
+deployment:
+  name: "mongodb"
+  repository: "adepusaikumar"
+  changeCause: "Updated mongodb deployment to 1.0.0 version"
+  imageVersion: "1.0.0"
+  replicas: 1

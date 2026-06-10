@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.deployment.name }}
+  namespace: roboshop
+  labels:
+    project: roboshop
+    component: {{ .Values.deployment.name }}
+    environment: dev
+    tier: db
+spec:
+  replicas: {{ .Values.deployment.replicas }}
+  # These are for replicaset to find the pods
+  selector:
+    matchLabels:
+      project: roboshop
+      component: {{ .Values.deployment.name }}
+      tier: db
+  # These are for replicaset that assign lables to newly created pods
+  template:
+    metadata:
+      labels:
+        project: roboshop
+        component: {{ .Values.deployment.name }}
+        tier: db
+    spec:
+      containers:
+        - name: {{ .Values.deployment.name }}
+          image: {{ .Values.deployment.repository }}/{{ .Values.deployment.name }}:{{ .Values.deployment.imageVersion }}
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

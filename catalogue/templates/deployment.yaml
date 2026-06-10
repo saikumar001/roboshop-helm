@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.deployment.name }}
+  namespace: roboshop
+  # These lables are for deployment
+  labels:
+    project: roboshop
+    component: {{ .Values.deployment.name }}
+    environment: dev
+    tier: backend
+spec:
+  replicas: {{ .Values.deployment.replicas }}
+  selector:
+    # using these labels replica set selects the pod
+    matchLabels:
+      project: roboshop
+      component: {{ .Values.deployment.name }}
+      tier: backend
+  template:
+    metadata:
+      # these labels are for pod
+      labels:
+        project: roboshop
+        component: {{ .Values.deployment.name }}
+        tier: backend
+    spec:
+      # This is pod definition, pod is subset of replicaset
+      containers:
+        - name: {{ .Values.deployment.name }}
+          image: {{ .Values.deployment.repository }}/{{ .Values.deployment.name }}:{{ .Values.deployment.imageVersion }}
+          imagePullPolicy: Always # safe to pull everytime, there may be images with same version rebuilt and pushed
+          envFrom:
+            - configMapRef:
+                name: catalogue
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
+
+          # these are used to check whether the application is up and running or not.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 30
+          # these are used to check whether the application is ready to accept traffic or not, if this fails then the pod will be removed from service endpoints
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            failureThreshold: 10
+          # used to check whether the application is running or not, if this fails then the pod will be restarted
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            failureThreshold: 2
+            periodSeconds: 10
+
+      

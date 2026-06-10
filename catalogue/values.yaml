@@ -1,0 +1,8 @@
+deployment:
+  name: "catalogue"
+  repository: "adepusaikumar"
+  changeCause: "Updated catalogue deployment to 1.0.0 version"
+  imageVersion: "1.0.0"
+  replicas: 1
+configMap:
+  MONGO_URL: "mongodb://mongodb:27017/catalogue"
